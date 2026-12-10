@@ -6,10 +6,10 @@
   <title>Auto-Evaluación Docente SII</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
-    .card { background: #1e293b; padding: 28px; border-radius: 14px; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+    .card { background: #1e293b; padding: 26px; border-radius: 14px; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
     h2 { margin-top: 0; font-size: 20px; }
-    .btn { display: inline-block; margin: 14px 0; padding: 12px 22px; background: #10b981; color: #fff; text-decoration: none; font-weight: 700; border-radius: 8px; cursor: grab; border: none; font-size: 14px; }
-    .btn-copy { background: #3b82f6; cursor: pointer; margin-top: 6px; }
+    .btn { display: inline-block; margin: 12px 0; padding: 12px 22px; background: #10b981; color: #fff; text-decoration: none; font-weight: 700; border-radius: 8px; cursor: grab; border: none; font-size: 14px; }
+    .btn-copy { background: #3b82f6; cursor: pointer; }
     p { color: #cbd5e1; font-size: 14px; line-height: 1.5; margin: 8px 0; }
     hr { border: none; border-top: 1px solid #334155; margin: 18px 0; }
     .hint { font-size: 12px; color: #94a3b8; }
@@ -19,186 +19,38 @@
   <div class="card">
     <h2>Auto-Evaluación Docente SII</h2>
     <p><b>En computadora (Chrome, Brave, Edge):</b></p>
-    <p>1. Presiona <b>Ctrl + Shift + B</b> para mostrar tu barra de marcadores.</p>
+    <p>1. Presiona <b>Ctrl + Shift + B</b> para mostrar la barra de marcadores.</p>
     <p>2. Arrastra este botón verde directo a tu barra:</p>
     <a id="bm" class="btn" href="#">Auto-Evaluación SII</a>
     <p>3. Entra a tu evaluación en el SII y dale clic al marcador.</p>
     <hr>
-    <p><b>En celular o instalación manual:</b></p>
+    <p><b>En celular (Android / iPhone):</b></p>
     <button id="copy-btn" class="btn btn-copy" type="button">Copiar código del marcador</button>
-    <p id="copy-msg" class="hint">Guarda cualquier página en favoritos, edítala y pega este código como URL.</p>
+    <p id="copy-msg" class="hint">1. Guarda esta página en favoritos, edítala, ponle nombre corto (ej. <b>AutoEval</b>) y pega este código en la URL.<br>2. Entra a la evaluación en el SII, toca la barra de direcciones arriba, escribe <b>AutoEval</b> y toca la sugerencia con estrella.</p>
   </div>
 
+  <textarea id="bm-raw" style="position:fixed;left:-9999px;opacity:0;" readonly>javascript:(()=>{if(window.top.__aeInterval)clearInterval(window.top.__aeInterval);const estado={modo:'4',autoActivo:false,minimizado:false,intentosVacios:0};function obtenerTodosLosDocs(doc=window.top.document,lista=[]){lista.push(doc);const frames=doc.querySelectorAll('frame, iframe');for(const f of frames){try{if(f.contentDocument)obtenerTodosLosDocs(f.contentDocument,lista);}catch(e){}}return lista;}obtenerTodosLosDocs().forEach(d=>{const viejo=d.getElementById('auto-eval-panel');if(viejo)viejo.remove();});function obtenerDocEvaluacion(){const docs=obtenerTodosLosDocs().filter(d=>d.body&&d.body.tagName==='BODY').sort((a,b)=>(b.defaultView?.innerHeight||0)-(a.defaultView?.innerHeight||0));const conRadios=docs.find(d=>d.querySelectorAll('input[type="radio"]').length>0);return conRadios||docs[0]||null;}function elegirValor(modo){if(modo==='mixto_45')return Math.random()<0.5?4:5;if(modo==='mixto_15')return Math.floor(Math.random()*5)+1;return Number(modo);}function responderPreguntaActual(doc,avanzar=false){if(!doc)return false;const radios=Array.from(doc.querySelectorAll('input[type="radio"]'));if(radios.length===0)return false;if(doc.body.dataset.autoRespondido==='1'&&avanzar)return true;const grupos={};radios.forEach((r,idx)=>{const fila=r.closest('tr');const clave=r.name||(fila?`fila_${fila.rowIndex}`:`grupo_${Math.floor(idx/5)}`);if(!grupos[clave])grupos[clave]=[];grupos[clave].push(r);});Object.values(grupos).forEach(lista=>{const puntaje=elegirValor(estado.modo);const objetivo=lista.find(r=>r.value.trim()===String(puntaje))||lista[5-puntaje]||lista[0];if(objetivo){objetivo.click();objetivo.checked=true;objetivo.dispatchEvent(new Event('change',{bubbles:true}));}});doc.body.dataset.autoRespondido='1';if(avanzar){const botones=Array.from(doc.querySelectorAll('input[type="submit"], input[type="button"], input[type="image"], button, a'));const btnSiguiente=botones.find(el=>/siguiente|guardar|finalizar|continuar/i.test((el.value||el.textContent||el.alt||'').trim()));if(btnSiguiente){setTimeout(()=>btnSiguiente.click(),350);}}return true;}function actualizarTextoEstado(doc,texto){const lbl=doc.getElementById('ae-estado');if(lbl)lbl.textContent=texto;}function sincronizarUI(doc){const panel=doc.getElementById('auto-eval-panel');const cuerpo=doc.getElementById('ae-cuerpo');const btnMin=doc.getElementById('ae-min');const btnAuto=doc.getElementById('ae-auto');const selectModo=doc.getElementById('ae-modo');if(!panel||!cuerpo||!btnMin||!btnAuto||!selectModo)return;cuerpo.style.display=estado.minimizado?'none':'block';panel.style.width=estado.minimizado?'215px':'270px';btnMin.textContent=estado.minimizado?'+':'—';selectModo.value=estado.modo;if(estado.autoActivo){btnAuto.textContent='Detener';btnAuto.style.background='#ef4444';actualizarTextoEstado(doc,'Ejecutando automáticamente...');}else{btnAuto.textContent='Auto-todo';btnAuto.style.background='#10b981';}}function asegurarPanel(doc){if(!doc||!doc.body||doc.body.tagName!=='BODY')return;let panel=doc.getElementById('auto-eval-panel');if(!panel){panel=doc.createElement('div');panel.id='auto-eval-panel';panel.style.cssText='position:fixed;top:12px;left:12px;z-index:999999;background:#1b263b;color:#fff;padding:14px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.5);font-family:system-ui,sans-serif;font-size:14px;line-height:1.3;box-sizing:border-box;width:270px;text-align:left;';panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;"><span>Auto-Evaluación SII</span><div style="display:flex;gap:6px;"><button id="ae-min" type="button" style="background:#334155;color:#fff;border:none;border-radius:4px;padding:3px 9px;cursor:pointer;font-weight:bold;font-size:13px;">—</button><button id="ae-cerrar" type="button" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-weight:bold;font-size:13px;">✕</button></div></div><div id="ae-cuerpo" style="margin-top:10px;"><label style="display:block;margin-bottom:5px;color:#cbd5e1;font-size:13px;">Modo de respuesta:</label><select id="ae-modo" style="width:100%;padding:8px;border-radius:6px;border:none;margin-bottom:10px;color:#000;background:#fff;font-size:13px;"><option value="5">Todo 5 (Totalmente de acuerdo)</option><option value="4">Todo 4 (De acuerdo)</option><option value="3">Todo 3 (Indiferente)</option><option value="2">Todo 2 (En desacuerdo)</option><option value="1">Todo 1 (Altamente en desacuerdo)</option><option value="mixto_45">Mixto positivo (4 y 5 aleatorio)</option><option value="mixto_15">Mixto completo (1 al 5 aleatorio)</option></select><div style="display:flex;gap:8px;"><button id="ae-una" type="button" style="flex:1;padding:9px;border:none;border-radius:6px;background:#3b82f6;color:#fff;cursor:pointer;font-weight:600;font-size:13px;">Solo esta</button><button id="ae-auto" type="button" style="flex:1;padding:9px;border:none;border-radius:6px;background:#10b981;color:#fff;cursor:pointer;font-weight:600;font-size:13px;">Auto-todo</button></div><div id="ae-estado" style="margin-top:8px;font-size:12px;color:#94a3b8;">Listo.</div></div>';doc.body.appendChild(panel);const selectModo=doc.getElementById('ae-modo');const btnUna=doc.getElementById('ae-una');const btnAuto=doc.getElementById('ae-auto');const btnMin=doc.getElementById('ae-min');const btnCerrar=doc.getElementById('ae-cerrar');selectModo.value=estado.modo;selectModo.onchange=()=>{estado.modo=selectModo.value;};btnMin.onclick=()=>{estado.minimizado=!estado.minimizado;sincronizarUI(doc);};btnCerrar.onclick=()=>{clearInterval(window.top.__aeInterval);obtenerTodosLosDocs().forEach(d=>d.getElementById('auto-eval-panel')?.remove());};btnUna.onclick=()=>{const docActual=obtenerDocEvaluacion()||doc;docActual.body.dataset.autoRespondido='0';const ok=responderPreguntaActual(docActual,false);actualizarTextoEstado(docActual,ok?'Pregunta marcada.':'Sin opciones detectadas.');};btnAuto.onclick=()=>{estado.autoActivo=!estado.autoActivo;estado.intentosVacios=0;sincronizarUI(doc);};}sincronizarUI(doc);}window.top.__aeInterval=setInterval(()=>{const doc=obtenerDocEvaluacion();if(!doc)return;asegurarPanel(doc);if(estado.autoActivo){const hayPregunta=responderPreguntaActual(doc,true);if(hayPregunta){estado.intentosVacios=0;}else{estado.intentosVacios++;if(estado.intentosVacios>=8){estado.autoActivo=false;sincronizarUI(doc);actualizarTextoEstado(doc,'Evaluación terminada.');}}}},600);})();</textarea>
+
   <script>
-    function autoEval() {
-      if (window.top.__aeInterval) clearInterval(window.top.__aeInterval);
-      var estado = { modo: '4', autoActivo: false, minimizado: false, intentosVacios: 0 };
-
-      function obtenerTodosLosDocs(doc, lista) {
-        doc = doc || window.top.document;
-        lista = lista || [];
-        lista.push(doc);
-        var frames = doc.querySelectorAll('frame, iframe');
-        for (var i = 0; i < frames.length; i++) {
-          try {
-            if (frames[i].contentDocument) obtenerTodosLosDocs(frames[i].contentDocument, lista);
-          } catch (e) {}
-        }
-        return lista;
-      }
-
-      obtenerTodosLosDocs().forEach(function(d) {
-        var viejo = d.getElementById('auto-eval-panel');
-        if (viejo) viejo.remove();
-      });
-
-      function obtenerDocEvaluacion() {
-        var docs = obtenerTodosLosDocs()
-          .filter(function(d) { return d.body && d.body.tagName === 'BODY'; })
-          .sort(function(a, b) {
-            return ((b.defaultView && b.defaultView.innerHeight) || 0) - ((a.defaultView && a.defaultView.innerHeight) || 0);
-          });
-        var conRadios = docs.find(function(d) { return d.querySelectorAll('input[type="radio"]').length > 0; });
-        return conRadios || docs[0] || null;
-      }
-
-      function elegirValor(modo) {
-        if (modo === 'mixto_45') return Math.random() < 0.5 ? 4 : 5;
-        if (modo === 'mixto_15') return Math.floor(Math.random() * 5) + 1;
-        return Number(modo);
-      }
-
-      function responderPreguntaActual(doc, avanzar) {
-        if (!doc) return false;
-        var radios = Array.from(doc.querySelectorAll('input[type="radio"]'));
-        if (radios.length === 0) return false;
-        if (doc.body.dataset.autoRespondido === '1' && avanzar) return true;
-
-        var grupos = {};
-        radios.forEach(function(r, idx) {
-          var fila = r.closest('tr');
-          var clave = r.name || (fila ? 'fila_' + fila.rowIndex : 'grupo_' + Math.floor(idx / 5));
-          if (!grupos[clave]) grupos[clave] = [];
-          grupos[clave].push(r);
-        });
-
-        Object.values(grupos).forEach(function(lista) {
-          var puntaje = elegirValor(estado.modo);
-          var objetivo = lista.find(function(r) { return r.value.trim() === String(puntaje); }) || lista[5 - puntaje] || lista[0];
-          if (objetivo) {
-            objetivo.click();
-            objetivo.checked = true;
-            objetivo.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-        });
-
-        doc.body.dataset.autoRespondido = '1';
-
-        if (avanzar) {
-          var botones = Array.from(doc.querySelectorAll('input[type="submit"], input[type="button"], input[type="image"], button, a'));
-          var btnSiguiente = botones.find(function(el) {
-            return /siguiente|guardar|finalizar|continuar/i.test((el.value || el.textContent || el.alt || '').trim());
-          });
-          if (btnSiguiente) setTimeout(function() { btnSiguiente.click(); }, 350);
-        }
-        return true;
-      }
-
-      function actualizarTextoEstado(doc, texto) {
-        var lbl = doc.getElementById('ae-estado');
-        if (lbl) lbl.textContent = texto;
-      }
-
-      function sincronizarUI(doc) {
-        var panel = doc.getElementById('auto-eval-panel');
-        var cuerpo = doc.getElementById('ae-cuerpo');
-        var btnMin = doc.getElementById('ae-min');
-        var btnAuto = doc.getElementById('ae-auto');
-        var selectModo = doc.getElementById('ae-modo');
-        if (!panel || !cuerpo || !btnMin || !btnAuto || !selectModo) return;
-
-        cuerpo.style.display = estado.minimizado ? 'none' : 'block';
-        panel.style.width = estado.minimizado ? '205px' : '255px';
-        btnMin.textContent = estado.minimizado ? '+' : '—';
-        selectModo.value = estado.modo;
-
-        if (estado.autoActivo) {
-          btnAuto.textContent = 'Detener';
-          btnAuto.style.background = '#ef4444';
-          actualizarTextoEstado(doc, 'Ejecutando automáticamente...');
-        } else {
-          btnAuto.textContent = 'Auto-todo';
-          btnAuto.style.background = '#10b981';
-        }
-      }
-
-      function asegurarPanel(doc) {
-        if (!doc || !doc.body || doc.body.tagName !== 'BODY') return;
-        var panel = doc.getElementById('auto-eval-panel');
-        if (!panel) {
-          panel = doc.createElement('div');
-          panel.id = 'auto-eval-panel';
-          panel.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:999999;background:#1b263b;color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.45);font-family:system-ui,sans-serif;font-size:13px;line-height:1.3;box-sizing:border-box;width:255px;text-align:left;';
-          panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;"><span>Auto-Evaluación SII</span><div style="display:flex;gap:4px;"><button id="ae-min" type="button" style="background:#334155;color:#fff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;font-weight:bold;font-size:12px;">—</button><button id="ae-cerrar" type="button" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:2px 7px;cursor:pointer;font-weight:bold;font-size:12px;">✕</button></div></div><div id="ae-cuerpo" style="margin-top:8px;"><label style="display:block;margin-bottom:4px;color:#cbd5e1;font-size:12px;">Modo de respuesta:</label><select id="ae-modo" style="width:100%;padding:6px;border-radius:6px;border:none;margin-bottom:10px;color:#000;background:#fff;font-size:12px;"><option value="5">Todo 5 (Totalmente de acuerdo)</option><option value="4">Todo 4 (De acuerdo)</option><option value="3">Todo 3 (Indiferente)</option><option value="2">Todo 2 (En desacuerdo)</option><option value="1">Todo 1 (Altamente en desacuerdo)</option><option value="mixto_45">Mixto positivo (4 y 5 aleatorio)</option><option value="mixto_15">Mixto completo (1 al 5 aleatorio)</option></select><div style="display:flex;gap:6px;"><button id="ae-una" type="button" style="flex:1;padding:7px;border:none;border-radius:6px;background:#3b82f6;color:#fff;cursor:pointer;font-weight:600;font-size:12px;">Solo esta</button><button id="ae-auto" type="button" style="flex:1;padding:7px;border:none;border-radius:6px;background:#10b981;color:#fff;cursor:pointer;font-weight:600;font-size:12px;">Auto-todo</button></div><div id="ae-estado" style="margin-top:8px;font-size:11px;color:#94a3b8;">Listo.</div></div>';
-          doc.body.appendChild(panel);
-
-          var selectModo = doc.getElementById('ae-modo');
-          var btnUna = doc.getElementById('ae-una');
-          var btnAuto = doc.getElementById('ae-auto');
-          var btnMin = doc.getElementById('ae-min');
-          var btnCerrar = doc.getElementById('ae-cerrar');
-
-          selectModo.value = estado.modo;
-          selectModo.onchange = function() { estado.modo = selectModo.value; };
-          btnMin.onclick = function() { estado.minimizado = !estado.minimizado; sincronizarUI(doc); };
-          btnCerrar.onclick = function() {
-            clearInterval(window.top.__aeInterval);
-            obtenerTodosLosDocs().forEach(function(d) {
-              var el = d.getElementById('auto-eval-panel');
-              if (el) el.remove();
-            });
-          };
-          btnUna.onclick = function() {
-            var docActual = obtenerDocEvaluacion() || doc;
-            docActual.body.dataset.autoRespondido = '0';
-            var ok = responderPreguntaActual(docActual, false);
-            actualizarTextoEstado(docActual, ok ? 'Pregunta marcada.' : 'Sin opciones detectadas.');
-          };
-          btnAuto.onclick = function() {
-            estado.autoActivo = !estado.autoActivo;
-            estado.intentosVacios = 0;
-            sincronizarUI(doc);
-          };
-        }
-        sincronizarUI(doc);
-      }
-
-      window.top.__aeInterval = setInterval(function() {
-        var doc = obtenerDocEvaluacion();
-        if (!doc) return;
-        asegurarPanel(doc);
-        if (estado.autoActivo) {
-          var hayPregunta = responderPreguntaActual(doc, true);
-          if (hayPregunta) {
-            estado.intentosVacios = 0;
-          } else {
-            estado.intentosVacios++;
-            if (estado.intentosVacios >= 8) {
-              estado.autoActivo = false;
-              sincronizarUI(doc);
-              actualizarTextoEstado(doc, 'Evaluación terminada.');
-            }
-          }
-        }
-      }, 600);
-    }
-
-    var bookmarkletCode = 'javascript:(' + autoEval.toString() + ')()';
-    document.getElementById('bm').href = bookmarkletCode;
+    var rawCode = document.getElementById('bm-raw').value.trim();
+    document.getElementById('bm').href = rawCode;
     document.getElementById('copy-btn').onclick = function() {
-      navigator.clipboard.writeText(bookmarkletCode).then(function() {
-        document.getElementById('copy-msg').textContent = '¡Código copiado! Pégalo en la URL de tu marcador.';
-      });
+      var ta = document.getElementById('bm-raw');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(rawCode).then(function() {
+          document.getElementById('copy-msg').innerHTML = '<b>¡Código copiado!</b> Ahora edita tu marcador en favoritos y pégalo en el campo URL.';
+        }).catch(copiarRespaldo);
+      } else {
+        copiarRespaldo();
+      }
+      function copiarRespaldo() {
+        ta.style.display = 'block';
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+        ta.style.display = 'none';
+        document.getElementById('copy-msg').innerHTML = '<b>¡Código copiado!</b> Ahora edita tu marcador en favoritos y pégalo en el campo URL.';
+      }
     };
   </script>
 </body>
